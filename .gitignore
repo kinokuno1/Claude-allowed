@@ -3,3 +3,14 @@ build/
 local.properties
 *.iml
 .idea/
+__pycache__/
+*.pyc
+tunio-ios/Tunio.xcodeproj/
+tunio-ios/build/
+tunio-ios/ipa/
+tunio-ios/*.ipa
+
+# signing keys never go in the repository
+*.keystore
+*.jks
+*.p12
