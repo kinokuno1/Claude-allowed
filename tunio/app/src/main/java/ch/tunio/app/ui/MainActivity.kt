@@ -224,6 +224,7 @@ private fun App() {
 
     LaunchedEffect(Unit) {
         launch { ch.tunio.app.engine.Jam.messages.collect { snackbar.showSnackbar(it) } }
+        launch { ch.tunio.app.engine.VideoMode.messages.collect { snackbar.showSnackbar(it) } }
         PlayerController.messages.collect { snackbar.showSnackbar(it) }
     }
     BackHandler(enabled = onboarded && !scanning && !jamOpen && (playerOpen || stack.size > 1 || route != Route.Home)) { Ui.back() }

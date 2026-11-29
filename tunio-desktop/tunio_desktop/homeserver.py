@@ -30,7 +30,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, urlparse
 
-from . import core, engine, jam, webstyle
+from . import core, engine, jam, video, webstyle
 from .paths import DATA_DIR
 
 VERSION = 1
@@ -468,6 +468,20 @@ class Server:
         self.night = Night(cfg, self.store, self.fetcher)
         self.flat_cache: dict[str, tuple[str, float]] = {}
         self.jams = jam.JamHub(self.warm_jam)
+        # Video mode on the phones: the server makes the MP4 (it has ffmpeg), the phone then downloads it.
+        self.video_dir = os.path.join(DATA_DIR, "videos")
+        self.videos = video.Jobs(self.video_dir)
+
+    def start_video(self, body: dict) -> str:
+        """Removes videos made more than a day ago (the phones have saved them), then starts the new one."""
+        try:
+            for f in os.listdir(self.video_dir):
+                p = os.path.join(self.video_dir, f)
+                if os.path.isfile(p) and time.time() - os.path.getmtime(p) > 24 * 3600:
+                    os.remove(p)
+        except OSError:
+            pass
+        return self.videos.start(body.get("track") or {}, int(body.get("height") or 720), body.get("subs") or "")
 
     def warm_jam(self, tracks: list[dict]):
         """Fetches a Jam's next songs ahead, so they start instantly when it's their turn."""
@@ -566,6 +580,17 @@ def make_handler(srv: Server):
                 return self._json({"error": "wrong password"}, 401)
             if u.path == "/api/ping":
                 return self._json(srv.status())
+            m = re.fullmatch(r"/api/video/([0-9a-f]{12})(/file)?", u.path)
+            if m:
+                job = srv.videos.get(m.group(1))
+                if not job:
+                    return self._json({"error": "unknown video"}, 404)
+                if not m.group(2):
+                    return self._json({k: job[k] for k in ("id", "state", "progress", "title", "error")}
+                                      | {"name": os.path.basename(job["file"] or "")})
+                if job["state"] != "done" or not job["file"] or not os.path.exists(job["file"]):
+                    return self._json({"error": "not ready"}, 409)
+                return self._file(job["file"])
             if u.path == "/audio":
                 url = q.get("url", "")
                 if not url.startswith(("http://", "https://")):
@@ -589,6 +614,8 @@ def make_handler(srv: Server):
                 if u.path == "/api/flat":
                     body = json.loads(self._body() or b"{}")
                     return self._send(200, srv.flat(body["url"], body.get("items")))
+                if u.path == "/api/video":
+                    return self._json({"id": srv.start_video(json.loads(self._body() or b"{}"))})
                 if u.path == "/api/warm":
                     body = json.loads(self._body() or b"{}")
                     for url in (body.get("urls") or [])[:6]:

@@ -26,6 +26,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Add
@@ -377,6 +378,12 @@ fun TrackMenu(track: Track, playlistId: String? = null, tint: Color = Muted) {
                 open = false; Library.toggleLike(track)
             }
             MenuItem("Add to playlist", Icons.AutoMirrored.Rounded.PlaylistAdd) { open = false; Ui.addToPlaylist.value = listOf(track) }
+            if (ch.tunio.app.engine.VideoMode.on.collectAsState().value) {
+                MenuItem("Download video (${ch.tunio.app.engine.VideoMode.height.value}p)", Icons.Rounded.Movie) {
+                    open = false
+                    ch.tunio.app.engine.VideoMode.download(track)
+                }
+            }
             if (track.id in offline) {
                 MenuItem("Remove download", Icons.Rounded.Delete) { open = false; AudioStore.removeDownload(track) }
             } else {

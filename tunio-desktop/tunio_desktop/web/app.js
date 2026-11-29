@@ -75,6 +75,7 @@ function openTrackMenu(anchor, t, playlistId) {
     ["like", liked ? "favorite" : "favorite_border", liked ? "Remove from Liked songs" : "Save to Liked songs"],
     ["addto", "playlist_add", "Add to playlist"],
     off ? ["undl", "delete", "Remove download"] : ["dl", "download", "Download (offline)"],
+    ...(S.settings.video ? [["video", "download", `Download video (${S.settings.videoHeight || 720}p)`]] : []),
     ...(playlistId ? ["-", ["rm", "remove_circle_outline", "Remove from this playlist"]] : []),
   ], async (a) => {
     if (a === "play") Player.play([t], 0, false, "search");
@@ -85,7 +86,20 @@ function openTrackMenu(anchor, t, playlistId) {
     if (a === "dl") { await api("download", { tracks: [t] }); toast(`Downloading “${t.title}”`); poll(); }
     if (a === "undl") { await api("download/remove", { track: t }); poll(); }
     if (a === "rm") { await api("playlist/remove", { id: playlistId, trackId: t.id }); poll(); }
+    if (a === "video") downloadVideo(t);
   });
+}
+/** Video mode: downloads the song's music video (MP4, resolution and subtitles from Settings) to Videos\Tunio. */
+async function downloadVideo(t) {
+  const { id } = await api("video/download", { track: t });
+  toast(`Downloading the video of “${t.title}”…`);
+  const check = async () => {
+    const j = (await api("video/status")).jobs.find((x) => x.id === id);
+    if (!j || j.state === "done") return toast(`Video saved: ${t.title} (Videos › Tunio)`);
+    if (j.state === "error") return toast(`Couldn't download the video: ${j.error}`);
+    setTimeout(check, 2000);
+  };
+  setTimeout(check, 2000);
 }
 async function toggleLike(t) {
   const was = S.lib.liked.includes(t.id);
@@ -506,6 +520,13 @@ function settingsHtml() {
   return `<h1 class="title">Settings</h1>
     <div class="panel"><div class="set-row"><div style="flex:1"><h3>Autoplay</h3><span class="muted small">When 3 or fewer songs are left, add similar songs and load the next song in advance.</span></div>
       <button class="switch ${S.settings.autoplay ? "on" : ""}" id="autoplay" title="Autoplay" role="switch" aria-checked="${!!S.settings.autoplay}"></button></div></div>
+    <div class="panel"><div class="set-row"><div style="flex:1"><h3>Video mode</h3><span class="muted small">Shows a short looping clip of the music video under the cover, and adds “Download video” to songs (saved in Videos › Tunio).</span></div>
+      <button class="switch ${S.settings.video ? "on" : ""}" id="videomode" title="Video mode" role="switch" aria-checked="${!!S.settings.video}"></button></div>
+      ${S.settings.video ? `<div class="set-row" style="margin-top:14px;gap:12px;flex-wrap:wrap">
+        <label class="muted small">Resolution <select id="vheight" class="sel">${[360, 480, 720, 1080, 1440, 2160].map((h) => `<option value="${h}" ${(S.settings.videoHeight || 720) === h ? "selected" : ""}>${h}p</option>`).join("")}</select></label>
+        <label class="muted small">Subtitles <select id="vsubs" class="sel">${[["", "Off"], ["auto", "Video's language"], ["en", "English"], ["fr", "French"], ["de", "German"], ["es", "Spanish"], ["it", "Italian"], ["pt", "Portuguese"]].map(([v, l]) => `<option value="${v}" ${(S.settings.videoSubs || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <button class="btn" id="openvideos">${icon("folder_open")}Open videos folder</button></div>
+        <p class="muted small" style="margin:10px 0 0">The first video download also gets ffmpeg (about 90 MB, once), which joins the picture and the sound.</p>` : ""}</div>
     <div class="panel"><h3>Offline songs</h3><p class="muted small">Saved in <b style="color:var(--text)">${esc(S.offlineDir)}</b>. They stay there even if you delete Tunio.</p>
       <button class="btn" id="openfolder">${icon("folder_open")}Open folder</button></div>
     <div class="panel"><h3>Playback cache</h3><p class="muted small" id="cachesz">Songs you've played, so replays are instant. The oldest are removed automatically above 1 GB.</p>
@@ -531,6 +552,11 @@ function bindScreen(r) {
   if (r === "settings") {
     $("#autoplay").onclick = async () => { await api("settings", { autoplay: !S.settings.autoplay }); S.settings.autoplay = !S.settings.autoplay; refresh(); };
     $("#clearcache").onclick = async () => { await api("cache/clear"); toast("Cache cleared"); };
+    const setv = async (k, v) => { await api("settings", { [k]: v }); S.settings[k] = v; refresh(); renderNp(); };
+    $("#videomode").onclick = () => setv("video", !S.settings.video);
+    $("#vheight") && ($("#vheight").onchange = (e) => setv("videoHeight", +e.target.value));
+    $("#vsubs") && ($("#vsubs").onchange = (e) => setv("videoSubs", e.target.value));
+    $("#openvideos") && ($("#openvideos").onclick = () => api("video/open-folder"));
     api("cache").then((c) => { const el = $("#cachesz"); if (el) el.textContent = `${(c.bytes / 1048576).toFixed(1)} MB of songs you've played, so replays are instant. The oldest are removed automatically above 1 GB.`; });
   }
   if (r === "liked" || r === "downloads" || r.startsWith("pl:")) {
@@ -974,6 +1000,29 @@ const Player = (() => {
     get preparing() { return preparing; }, get context() { return context; } };
 })();
 
+/** Video mode: a 5-second silent clip of the music video loops under the cover (only that part is fetched). */
+const Canvas = (() => {
+  const cache = new Map();
+  async function show(box, t) {
+    if (!box || !S.settings.video || !t) return;
+    let p = cache.get(t.id);
+    if (!p) { p = api("video/preview", { track: t }).catch(() => ({})); cache.set(t.id, p); }
+    const info = await p;
+    if (!info.url || !box.isConnected || Player.current()?.id !== t.id) return;
+    const v = document.createElement("video");
+    Object.assign(v, { muted: true, playsInline: true, autoplay: true, preload: "auto" });
+    v.className = "np-canvas";
+    v.src = `${info.url}#t=${info.start}`;
+    v.addEventListener("loadedmetadata", () => { v.currentTime = info.start; });
+    v.addEventListener("timeupdate", () => { if (v.currentTime >= info.start + info.length || v.currentTime < info.start - 1) v.currentTime = info.start; });
+    v.addEventListener("playing", () => v.classList.add("on"), { once: true });
+    v.addEventListener("error", () => { v.remove(); cache.delete(t.id); });
+    box.append(v);
+    v.play().catch(() => {});
+  }
+  return { show };
+})();
+
 let uiKey = "";
 function updateUi() {
   updateBar(); renderNp();
@@ -1110,6 +1159,7 @@ function renderNp(force = false) {
         <button class="icon-btn ${liked ? "liked" : ""}" id="nplike" title="${liked ? "Remove from Liked songs" : "Save to Liked songs"}">${heart(t)}</button>
         <button class="icon-btn" data-menu="now" data-i="0" title="More options">${icon("more_vert")}</button></div>`;
     LISTS.now = [t];
+    Canvas.show(main.querySelector(".np-cover"), t);
     $("#nplike").onclick = () => toggleLike(t);
     const left = Player.queue.length - Player.index - 1;
     $("#qcount").textContent = left ? `${left} song${left === 1 ? "" : "s"}` : "";

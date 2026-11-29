@@ -8,6 +8,7 @@ struct SettingsView: View {
     @State private var password = ""
     @State private var confirmClear = false
     @State private var scanning = false
+    @ObservedObject private var video = VideoMode.shared
 
     var body: some View {
         Form {
@@ -39,6 +40,16 @@ struct SettingsView: View {
                 }
             } header: { Text("Home server") } footer: {
                 Text("A Tunio home server (e.g. a Raspberry Pi) finds and keeps songs for your phone, so they start faster and TikTok links work. Scan the QR code it shows after installing, or enter its address and password here. When it can't be reached, Tunio works on its own.")
+            }
+
+            Section {
+                Toggle("Video mode", isOn: $video.on).tint(Color(red: 0.2, green: 0.78, blue: 0.35))
+                if video.on {
+                    Picker("Resolution", selection: $video.height) { ForEach(VideoMode.heights, id: \.self) { Text("\($0)p").tag($0) } }
+                    Picker("Subtitles", selection: $video.subs) { ForEach(VideoMode.subtitleChoices, id: \.0) { Text($0.1).tag($0.0) } }
+                }
+            } header: { Text("Video mode") } footer: {
+                Text("Adds “Download video” to the song menu. Your home server makes the MP4, then it's saved in Files › Tunio › Videos.")
             }
 
             Section {

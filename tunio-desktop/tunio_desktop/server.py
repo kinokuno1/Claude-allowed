@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import mimetypes
 import os
+
+VIDEO_DIR = os.environ.get("TUNIO_VIDEO_DIR", os.path.join(os.path.expanduser("~"), "Videos", "Tunio"))
 import re
 import secrets
 import shutil
@@ -41,6 +43,10 @@ class Api:
         self.art = Artwork(os.path.join(CACHE_DIR, "artwork.json"))
         self.words = WordSync(os.path.join(CACHE_DIR, "lyrics"))
         self._art_busy = threading.Lock()
+        from . import video
+        from .engine import TOOLS_DIR
+        self.video = video
+        self.videos = video.Jobs(VIDEO_DIR, TOOLS_DIR)
 
     def refresh_artwork(self, broken: dict[str, str] | None = None):
         """In the background: finds covers for library songs that need one (or whose image failed to load)."""
@@ -108,7 +114,19 @@ class Api:
         elif path == "download/remove":
             lib.remove_download(Track.from_dict(body["track"]))
         elif path == "settings":
-            lib.save_settings(**{k: v for k, v in body.items() if k in ("autoplay", "volume")})
+            lib.save_settings(**{k: v for k, v in body.items() if k in ("autoplay", "volume", "video", "videoHeight", "videoSubs")})
+        elif path == "video/preview":  # the looping clip under the cover (video mode)
+            return self.video.preview(body["track"]) or {}
+        elif path == "video/download":
+            st = lib.settings
+            return {"id": self.videos.start(body["track"], int(body.get("height") or st.get("videoHeight") or 720),
+                                            body.get("subs", st.get("videoSubs", "")))}
+        elif path == "video/status":
+            return {"jobs": self.videos.all()}
+        elif path == "video/open-folder":
+            os.makedirs(VIDEO_DIR, exist_ok=True)
+            if os.name == "nt":
+                os.startfile(VIDEO_DIR)  # noqa: S606 - opens Explorer on the user's own folder
         elif path == "cache":
             return {"bytes": lib.cache_size()}
         elif path == "cache/clear":

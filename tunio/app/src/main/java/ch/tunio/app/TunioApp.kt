@@ -14,6 +14,7 @@ class TunioApp : Application() {
         super.onCreate()
         Library.init(this)
         ch.tunio.app.engine.Jam.init(this)
+        ch.tunio.app.engine.VideoMode.init(this)
         Library.fillArtwork() // each song's own cover, looked up one time
         AudioStore.init(this)
         SpotifyAccount.init(this)

@@ -647,3 +647,9 @@ kbd { font: 12px/1 inherit; padding: 3px 6px; border-radius: 4px; background: va
 /* ------------------------------------------------------------------ press feedback on everything clickable */
 :where(button, [role="button"], .q-item, a.btn) { transition-property: scale, background-color, color, opacity; transition-duration: .14s; }
 :where(button, [role="button"], .q-item, a.btn):active:not(:disabled) { scale: .95; }
+
+/* ------------------------------------------------------------------ video mode: the looping clip under the cover */
+.np-cover { position: relative; }
+.np-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; pointer-events: none; }
+.np-canvas.on { opacity: 1; }
+.sel { margin-left: 6px; background: var(--bg, #0E0E12); color: inherit; border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 6px 8px; font: inherit; }

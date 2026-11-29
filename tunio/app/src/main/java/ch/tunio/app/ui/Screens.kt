@@ -751,6 +751,9 @@ fun SettingsScreen() {
         GroupHeader("Home server")
         HomeServerGroup()
 
+        GroupHeader("Video mode")
+        VideoModeGroup()
+
         GroupHeader("Spotify account")
         Group { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { SpotifyAccountCard() } }
 
@@ -913,4 +916,49 @@ private fun SettingsGear() {
     ) {
         Icon(Icons.Rounded.Settings, "Settings", tint = TextPrimary, modifier = Modifier.size(22.dp).graphicsLayer { rotationZ = turn.value })
     }
+}
+
+
+/** Video mode: "Download video" on songs, made by the home server with this resolution and subtitles. */
+@Composable
+private fun VideoModeGroup() {
+    val on by ch.tunio.app.engine.VideoMode.on.collectAsState()
+    val height by ch.tunio.app.engine.VideoMode.height.collectAsState()
+    val subs by ch.tunio.app.engine.VideoMode.subs.collectAsState()
+    Group {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Video mode", color = TextPrimary, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            FlatSwitch(on) { ch.tunio.app.engine.VideoMode.set(on = it) }
+        }
+        if (on) {
+            GroupDivider()
+            Text("Resolution", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 12.dp))
+            androidx.compose.foundation.lazy.LazyRow(
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(ch.tunio.app.engine.VideoMode.heights.size) { i ->
+                    val h = ch.tunio.app.engine.VideoMode.heights[i]
+                    ChoiceChip("${h}p", h == height) { ch.tunio.app.engine.VideoMode.set(height = h) }
+                }
+            }
+            Text("Subtitles", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
+            androidx.compose.foundation.lazy.LazyRow(
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(ch.tunio.app.engine.VideoMode.subtitleChoices.size) { i ->
+                    val (code, label) = ch.tunio.app.engine.VideoMode.subtitleChoices[i]
+                    ChoiceChip(label, code == subs) { ch.tunio.app.engine.VideoMode.set(subs = code) }
+                }
+            }
+        }
+    }
+    GroupFooter("Adds \"Download video\" to the song menu (⋯). Your home server makes the MP4, then it's saved in Movies/Tunio.")
+}
+
+@Composable
+private fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.clip(RoundedCornerShape(50)).background(if (selected) Color.White else Surface30Hi).tap(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    ) { Text(label, color = if (selected) Bg else TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
 }
