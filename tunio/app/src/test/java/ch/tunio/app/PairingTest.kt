@@ -8,7 +8,7 @@ import org.junit.Test
 class PairingTest {
     @Test
     fun installerQrCode() {
-        assertEquals("http://192.168.0.47:8484" to "abcd-efgh-ijkl", Pairing.parse("http://192.168.0.47:8484/pair#abcd-efgh-ijkl"))
+        assertEquals("http://192.168.1.20:8484" to "abcd-efgh-ijkl", Pairing.parse("http://192.168.1.20:8484/pair#abcd-efgh-ijkl"))
     }
 
     @Test
