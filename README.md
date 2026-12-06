@@ -1,30 +1,138 @@
-# Ma Moyenne
+<div align="center">
 
-Application Android pour calculer la moyenne de ses notes selon l'échelle suisse (1 à 6) et le barème fédéral.
+<img src="docs/images/logo.png" width="128" alt="Tunio">
 
-**Télécharger l'APK :** [`release/MaMoyenne.apk`](release/MaMoyenne.apk)
+# Tunio
 
-## Fonctions
+**Your music from YouTube, SoundCloud, TikTok and Spotify — in one app, on every device.**<br>
+No ads. No account. Offline downloads, synced lyrics, listening together — and an optional home server that keeps every song ready.
 
-- Branches avec coefficient, notes avec pondération (ex. un examen qui compte double).
-- Saisie d'une note directement, ou en points avec le barème fédéral :
-  **note = points obtenus ÷ points max × 5 + 1**.
-- Moyenne de chaque branche, arrondie au demi-point par défaut (réglable : 0.5 / 0.25 / 0.1 / aucun).
-- Moyenne générale = moyenne des branches arrondies, pondérée par les coefficients.
-- Points positifs / négatifs et contrôle de la compensation (points positifs ≥ 2 × points négatifs).
-- « Note nécessaire » : quelle note viser au prochain test pour atteindre un objectif.
-- Données enregistrées sur le téléphone uniquement.
+![Android](https://img.shields.io/badge/Android-8%2B-1A1823?style=flat-square&labelColor=0E0E12&logo=android&logoColor=white)
+![iPhone](https://img.shields.io/badge/iPhone-iOS%2017%2B-1A1823?style=flat-square&labelColor=0E0E12&logo=apple&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-1A1823?style=flat-square&labelColor=0E0E12&logo=windows&logoColor=white)
+![Home server](https://img.shields.io/badge/Home%20server-Raspberry%20Pi-1A1823?style=flat-square&labelColor=0E0E12&logo=raspberrypi&logoColor=white)
 
-## Installation
+[**Download**](https://github.com/kinokuno1/Claude-allowed/releases/tag/tunio-latest) · [Features](#-features) · [Screenshots](#-screenshots) · [Install](#-install) · [Home server](#-home-server) · [FAQ](#-faq)
 
-1. Ouvre `release/MaMoyenne.apk` depuis ton téléphone et télécharge-le.
-2. Autorise l'installation d'applications de sources inconnues si Android le demande.
-3. Installe.
+<br>
 
-## Compiler
+<img src="docs/images/hero.png" alt="Tunio: home, a playlist, the player and synced lyrics" width="100%">
 
+</div>
+
+---
+
+## ✨ Features
+
+| | |
+|---|---|
+| 🔎 **Search or paste a link** | Songs, playlists and albums from YouTube, SoundCloud, TikTok and Spotify. Spotify songs play from their YouTube recording. |
+| ⬇️ **Offline** | Download songs or whole playlists. They stay on your device. |
+| 🎤 **Synced lyrics** | Line by line or **word by word**, with a 3D fly-through mode on Windows. |
+| 🔀 **Smart shuffle** | Shuffle's third state slips a song you might like in every 3–5 songs. |
+| 🤝 **Jam** | Listen together like Spotify Jam: one shared queue, join nearby (Bluetooth / Wi-Fi) or with a link, and play along in sync on your own phone. |
+| 🎬 **Video mode** | Download the music video (360p → 4K) with subtitles. On Windows, a short looping clip plays over the cover. |
+| ♾️ **Autoplay** | Similar songs are added when the queue runs low, and the next song loads in advance. |
+| 🏠 **Home server** | A Raspberry Pi keeps every song you play, fills itself with the charts at night, and does the heavy lifting for your phones. |
+| 🎨 **Clean look** | Flat dark design (60-30-10), filled-in icons when selected, and small press animations everywhere. |
+
+## 📸 Screenshots
+
+<div align="center">
+
+<img src="docs/images/screens.png" alt="Search, library and settings" width="100%">
+
+<br><br>
+
+| Player | Lyrics |
+|:---:|:---:|
+| <img src="docs/images/player.png" width="300" alt="Player"> | <img src="docs/images/lyrics.png" width="300" alt="Synced lyrics"> |
+
+<br>
+
+**First launch: connect your home server in a few taps (or skip it)**
+
+<img src="docs/images/setup.png" alt="First-launch setup" width="100%">
+
+<br><br>
+
+**The home server's page, in its two themes**
+
+<img src="docs/images/server.png" alt="Home server page, Tunio and Dots themes" width="80%">
+
+</div>
+
+## 📥 Install
+
+Everything is on the [**latest release**](https://github.com/kinokuno1/Claude-allowed/releases/tag/tunio-latest).
+
+### Android
+1. Download **`Tunio-arm64.apk`** (almost every phone since 2017; if it won't install, take `Tunio-universal.apk`).
+2. Open it and allow *Install unknown apps* for your browser or file app when Android asks.
+3. Open Tunio and follow the short setup.
+
+### iPhone / iPad
+Tunio is sideloaded with your own Apple ID (free) using [iloader](https://iloader.app):
+1. Download **`Tunio.ipa`** and install [iloader](https://github.com/nab138/iloader/releases) on your computer.
+2. Plug in your iPhone, unlock it and tap **Trust**.
+3. In iloader, sign in with your Apple ID and install `Tunio.ipa`.
+4. On the iPhone: turn on **Settings › Privacy & Security › Developer Mode** if asked, then **Settings › General › VPN & Device Management › your Apple ID › Trust**.
+
+> With a free Apple ID the app must be re-installed every 7 days (your library stays). Install **SideStore** from iloader to renew it over Wi-Fi.
+
+### Windows 10 / 11
+1. Download **`Tunio.exe`** and double-click it — no installer.
+2. If Windows says *"Windows protected your PC"*, click **More info › Run anyway** (the app isn't code-signed).
+
+## 🏠 Home server
+
+Optional, but it makes everything faster: run it on a Raspberry Pi (or any always-on Linux computer).
+
+```bash
+curl -fsSL https://github.com/kinokuno1/Claude-allowed/releases/download/tunio-latest/install-tunio-server.sh | sudo bash
 ```
-./gradlew test assembleRelease
-```
 
-L'APK est produit dans `app/build/outputs/apk/release/`. Le workflow GitHub Actions `Build APK` le construit aussi à chaque push.
+The installer prints the server's address, its password and a QR code. In the app, **Settings › Home server › Scan its QR code** (or let the first-launch setup find it on your Wi-Fi).
+
+- Every song played through it is kept, so the next time it starts **instantly**.
+- Every night it fills itself with the playlists you list on its page (the charts by default) and updates yt-dlp.
+- It hosts **Jams** and makes the MP4s for **video mode** on the phones.
+- Use it away from home with Tailscale, or a domain (e.g. DuckDNS) behind Caddy with ports 80/443 forwarded.
+
+More: [`tunio-desktop/server/README.md`](tunio-desktop/server/README.md).
+
+## ❓ FAQ
+
+<details><summary><b>Is it free? Do I need an account?</b></summary>
+Yes and no. Tunio uses no account of its own. A Spotify account is only needed to import your private Spotify playlists.
+</details>
+
+<details><summary><b>Where do the lyrics come from?</b></summary>
+Line lyrics from <a href="https://lrclib.net">LRCLIB</a>. Word timing from Musixmatch or NetEase, or estimated from the line times.
+</details>
+
+<details><summary><b>Why is the iPhone version faster on new songs?</b></summary>
+It asks YouTube directly for the audio link, while Android and the home server use yt-dlp, which is slower but works with many more sites.
+</details>
+
+<details><summary><b>A song won't play.</b></summary>
+YouTube changes things now and then. Update to the latest release (the home server updates yt-dlp by itself every night).
+</details>
+
+## 🛠️ Build from source
+
+| Part | Folder | Built with |
+|---|---|---|
+| Android | [`tunio/`](tunio) | Kotlin, Jetpack Compose, Media3, yt-dlp (youtubedl-android) |
+| iPhone | [`tunio-ios/`](tunio-ios) | Swift, SwiftUI, AVFoundation, YouTubeKit |
+| Windows | [`tunio-desktop/`](tunio-desktop) | Python, pywebview (WebView2), yt-dlp |
+| Home server | [`tunio-desktop/`](tunio-desktop) | Python (`tunio_desktop.homeserver`), Caddy optional |
+
+Every push builds all of them on GitHub Actions and publishes them to the `tunio-latest` release. Android release builds are signed with the key in the repository's secrets (`TUNIO_KEYSTORE_B64`, `TUNIO_KEYSTORE_PASSWORD`); without them, a throwaway debug key is used.
+
+---
+
+<div align="center">
+<sub>Tunio is a personal project. It isn't affiliated with YouTube, Spotify, SoundCloud or TikTok. Respect the rights of the artists you listen to.</sub><br>
+<sub>Also in this repository: <a href="app/README.md">Ma Moyenne</a>, a small Android app for Swiss school grades.</sub>
+</div>
