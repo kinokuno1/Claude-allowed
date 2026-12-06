@@ -38,6 +38,30 @@ No ads. No account. Offline downloads, synced lyrics, listening together — and
 
 ## 📸 Screenshots
 
+### 🖥️ Windows
+
+<div align="center">
+
+<img src="docs/images/pc-home.jpg" alt="Tunio for Windows: home" width="100%">
+
+| Search | A playlist |
+|:---:|:---:|
+| <img src="docs/images/pc-search.jpg" alt="Search" width="100%"> | <img src="docs/images/pc-playlist.jpg" alt="Playlist" width="100%"> |
+
+**Lyrics in three ways:** line by line, word by word (a line slides under each word as it's sung), and 3D (fly through the words, they pop in with the song's tempo).
+
+| Line by line | Word by word | 3D |
+|:---:|:---:|:---:|
+| <img src="docs/images/pc-lyrics-line.jpg" alt="Line by line" width="100%"> | <img src="docs/images/pc-lyrics-word.jpg" alt="Word by word" width="100%"> | <img src="docs/images/pc-lyrics-3d.jpg" alt="3D lyrics" width="100%"> |
+
+| Mini player (when you minimise) | Settings: video mode, cache, offline |
+|:---:|:---:|
+| <img src="docs/images/pc-mini.png" alt="Mini player" width="380"> | <img src="docs/images/pc-settings.jpg" alt="Settings" width="100%"> |
+
+</div>
+
+### 📱 Android & iPhone
+
 <div align="center">
 
 <img src="docs/images/screens.png" alt="Search, library and settings" width="100%">
@@ -133,6 +157,6 @@ Every push builds all of them on GitHub Actions and publishes them to the `tunio
 ---
 
 <div align="center">
-<sub>Tunio is a personal project. It isn't affiliated with YouTube, Spotify, SoundCloud or TikTok. Respect the rights of the artists you listen to.</sub><br>
+<sub>Screenshots show real songs for illustration; the lyrics shown are "Amazing Grace", which is in the public domain. Tunio is a personal project. It isn't affiliated with YouTube, Spotify, SoundCloud or TikTok. Respect the rights of the artists you listen to.</sub><br>
 <sub>Also in this repository: <a href="app/README.md">Ma Moyenne</a>, a small Android app for Swiss school grades.</sub>
 </div>
