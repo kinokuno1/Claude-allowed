@@ -60,7 +60,25 @@ No ads. No account. Offline downloads, synced lyrics, listening together — and
 
 </div>
 
-### 📱 Android & iPhone
+### 🤖 Android
+
+<div align="center">
+
+<img src="docs/images/android.png" alt="Tunio for Android: home, player and settings" width="100%">
+
+</div>
+
+### 🤝 Jam: listen together
+
+<div align="center">
+
+<img src="docs/images/jam.png" alt="Jam: Jams nearby, nothing nearby, starting a Jam, and inside a Jam" width="100%">
+
+<sub><b>Jams nearby</b> (found over Bluetooth and Wi-Fi) · <b>nothing nearby</b> · <b>starting one</b> with the + · <b>inside a Jam</b>: who's listening, where it plays, the shared queue</sub>
+
+</div>
+
+### 📱 iPhone
 
 <div align="center">
 
