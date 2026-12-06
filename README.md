@@ -56,7 +56,7 @@ No ads. No account. Offline downloads, synced lyrics, listening together — and
 
 | Mini player (when you minimise) | Settings: video mode, cache, offline |
 |:---:|:---:|
-| <img src="docs/images/pc-mini.png" alt="Mini player" width="380"> | <img src="docs/images/pc-settings.jpg" alt="Settings" width="100%"> |
+| <img src="docs/images/pc-mini.png" alt="Mini player" width="460"> | <img src="docs/images/pc-settings.jpg" alt="Settings" width="100%"> |
 
 </div>
 
