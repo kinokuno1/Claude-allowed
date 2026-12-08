@@ -248,12 +248,60 @@ def download(target: str, folder: str, key: str, on_progress=None) -> str:
 _PARTIAL = {"part", "ytdl", "temp", "tmp", "webp", "jpg", "png", "json"}
 
 
+def file_key(name: str) -> str:
+    """The song id a saved file belongs to: "Artist - Title [yt_abc].m4a" or the older "yt_abc.m4a"."""
+    stem = name.rsplit(".", 1)[0]
+    if stem.endswith("]") and " [" in stem:
+        return stem[stem.rindex(" [") + 2:-1]
+    return stem
+
+
+def nice_name(t, ext: str) -> str:
+    """How an offline song is named on disk, so it reads well in Explorer: "Artist - Title [id].m4a"."""
+    import re
+    base = f"{t.artist} - {t.title}" if t.artist else t.title
+    base = re.sub(r'[\\/:*?"<>|\x00-\x1f]+', " ", base)
+    base = re.sub(r"\s+", " ", base).strip().rstrip(".")[:120] or t.id
+    return f"{base} [{t.id}].{ext}"
+
+
+def tag_file(path: str, t) -> None:
+    """Writes the title, artist and cover into the file (shown by Explorer, media players and phones)."""
+    try:
+        import mutagen
+        from mutagen.mp4 import MP4, MP4Cover
+        ext = path.rsplit(".", 1)[-1].lower()
+        if ext in ("m4a", "mp4", "aac"):
+            f = MP4(path)
+            f["\xa9nam"] = [t.title]
+            if t.artist:
+                f["\xa9ART"] = [t.artist]
+            if t.thumbnail:
+                try:
+                    req = urllib.request.Request(t.thumbnail, headers={"User-Agent": "Tunio"})
+                    data = urllib.request.urlopen(req, timeout=15).read()
+                    fmt = MP4Cover.FORMAT_PNG if data[:4] == b"\x89PNG" else MP4Cover.FORMAT_JPEG
+                    f["covr"] = [MP4Cover(data, imageformat=fmt)]
+                except Exception:  # noqa: BLE001 - the cover is a bonus
+                    pass
+            f.save()
+        else:  # opus / ogg / mp3 / flac
+            f = mutagen.File(path, easy=True)
+            if f is not None:
+                f["title"] = t.title
+                if t.artist:
+                    f["artist"] = t.artist
+                f.save()
+    except Exception as e:  # noqa: BLE001 - the song still plays without tags
+        print("tagging failed:", path, e, file=sys.stderr)
+
+
 def find_audio(folder: str, key: str) -> str | None:
     if not os.path.isdir(folder):
         return None
     best = None
     for f in os.listdir(folder):
-        if not f.startswith(key + ".") or ".part" in f:
+        if file_key(f) != key or ".part" in f:
             continue
         if f.rsplit(".", 1)[-1].lower() in _PARTIAL:
             continue

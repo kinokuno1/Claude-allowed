@@ -28,7 +28,8 @@ class Library:
             except (OSError, ValueError):
                 pass
         os.makedirs(OFFLINE_DIR, exist_ok=True)
-        self.offline = {f.rsplit(".", 1)[0] for f in os.listdir(OFFLINE_DIR) if ".part" not in f and "." in f}
+        self.offline = {engine.file_key(f) for f in os.listdir(OFFLINE_DIR) if ".part" not in f and "." in f}
+        threading.Thread(target=self._name_old_downloads, daemon=True).start()
         self.progress: dict[str, float] = {}  # track id -> 0..1, or -1 while looking it up
         self.queue = {"total": 0, "done": 0, "failed": 0, "current": None}
         self.errors: list[str] = []
@@ -293,10 +294,13 @@ class Library:
         ok = False
         try:
             f = self.ensure(t)
-            dest = os.path.join(OFFLINE_DIR, os.path.basename(f))
+            dest = os.path.join(OFFLINE_DIR, engine.nice_name(t, f.rsplit(".", 1)[-1]))
             if os.path.dirname(f) != OFFLINE_DIR:
                 shutil.copyfile(f, dest)
                 engine._rm(f)
+            elif f != dest:
+                os.replace(f, dest)
+            engine.tag_file(dest, t)
             with self.lock:
                 self.offline.add(t.id)
             ok = True
@@ -308,9 +312,24 @@ class Library:
                 self._queued.discard(t.id)
                 self.queue["done" if ok else "failed"] += 1
 
+    def _name_old_downloads(self):
+        """Songs downloaded before files had readable names: "yt_abc.m4a" -> "Artist - Title [yt_abc].m4a", tagged."""
+        for f in os.listdir(OFFLINE_DIR):
+            if ".part" in f or "." not in f or f.rsplit(".", 1)[0].endswith("]"):
+                continue
+            t = self.track(f.rsplit(".", 1)[0])
+            if not t:
+                continue
+            try:
+                dest = os.path.join(OFFLINE_DIR, engine.nice_name(t, f.rsplit(".", 1)[-1]))
+                os.replace(os.path.join(OFFLINE_DIR, f), dest)
+                engine.tag_file(dest, t)
+            except OSError:
+                pass  # in use (playing right now): renamed next time
+
     def remove_download(self, t: Track):
         for f in os.listdir(OFFLINE_DIR):
-            if f.startswith(t.id + "."):
+            if engine.file_key(f) == t.id:
                 engine._rm(os.path.join(OFFLINE_DIR, f))
         with self.lock:
             self.offline.discard(t.id)
